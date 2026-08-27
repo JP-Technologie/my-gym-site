@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Membership — Iron District</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">ID</span> Iron District</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="calculator.html">BMR Calculator</a></li>
+      <li><a href="membership.html" class="current">Membership</a></li>
+    </ul>
+    <a href="#plans" class="nav-cta">Join now</a>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="wrap">
+    <div class="eyebrow">Membership</div>
+    <h1>Pick your access.<br>Upgrade for coaching.</h1>
+    <p>Floor access gets you the equipment. Premium and Elite put a coach's eyes on your training — programming, check-ins, and priority booking for the sessions that move the needle.</p>
+  </div>
+</header>
+
+<section class="membership" id="plans" style="padding-top:64px;">
+  <div class="wrap">
+    <div class="toggle-wrap">
+      <div class="seg" style="max-width:220px;" id="billingSeg">
+        <button class="active" data-billing="monthly">Monthly</button>
+        <button data-billing="annual">Annual</button>
+      </div>
+      <span class="save-badge">Annual saves ~20%</span>
+    </div>
+
+    <div class="plans">
+      <div class="plan" data-plan="Floor Access" data-monthly="29" data-annual="279">
+        <h3>Floor Access</h3>
+        <p class="desc">Open gym, no coaching layer. For lifters who already know their program.</p>
+        <div class="price"><span class="amt">$<span class="price-num">29</span></span><span class="per">/ mo</span></div>
+        <ul>
+          <li>Unlimited floor access, 5am–11pm</li>
+          <li>Standard equipment &amp; platforms</li>
+          <li>Basic app tracking</li>
+          <li>Access to open workshops</li>
+        </ul>
+        <button class="btn btn-outline btn-block" onclick="openCheckout('Floor Access')">Choose Floor Access</button>
+      </div>
+
+      <div class="plan featured" data-plan="Premium Coaching" data-monthly="79" data-annual="759">
+        <div class="plan-badge">Most popular</div>
+        <h3>Premium Coaching</h3>
+        <p class="desc">Everything in Floor Access, plus programmed training and monthly check-ins.</p>
+        <div class="price"><span class="amt">$<span class="price-num">79</span></span><span class="per">/ mo</span></div>
+        <ul>
+          <li>Everything in Floor Access</li>
+          <li>Custom-programmed training blocks</li>
+          <li>Monthly coach check-in &amp; form review</li>
+          <li>Nutrition guidance using your BMR/TDEE</li>
+          <li>Priority class booking</li>
+        </ul>
+        <button class="btn btn-primary btn-block" onclick="openCheckout('Premium Coaching')">Choose Premium</button>
+      </div>
+
+      <div class="plan" data-plan="Elite 1-on-1" data-monthly="199" data-annual="1908">
+        <h3>Elite 1-on-1</h3>
+        <p class="desc">Direct coach access for lifters training for a meet, a show, or a hard number.</p>
+        <div class="price"><span class="amt">$<span class="price-num">199</span></span><span class="per">/ mo</span></div>
+        <ul>
+          <li>Everything in Premium Coaching</li>
+          <li>Weekly 1-on-1 coaching sessions</li>
+          <li>Fully custom programming, adjusted weekly</li>
+          <li>Direct messaging with your coach</li>
+          <li>First priority on all bookings</li>
+        </ul>
+        <button class="btn btn-outline btn-block" onclick="openCheckout('Elite 1-on-1')">Choose Elite</button>
+      </div>
+    </div>
+
+    <div class="faq">
+      <div class="sec-head" style="margin-bottom:0;">
+        <div class="eyebrow">Questions</div>
+        <h2 style="font-size:clamp(24px,3vw,34px);">Before you subscribe.</h2>
+      </div>
+      <div class="faq-item">
+        <h4>Can I switch plans later?</h4>
+        <p>Yes — upgrade, downgrade, or cancel from your account at any time. Changes apply at the start of your next billing cycle.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Do I need to use the BMR calculator first?</h4>
+        <p>No, but it helps. Premium and Elite coaches use your numbers from the calculator as a starting point for nutrition guidance.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Is there a contract?</h4>
+        <p>No lock-in on monthly plans. Annual plans are paid upfront for the discounted rate and are non-refundable after the first 14 days.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">ID</span> Iron District</div>
+        <p style="color:var(--chalk-dim);font-size:14px;margin-top:16px;line-height:1.6;max-width:260px;">A coached strength gym. Open floor, real programming, no guesswork.</p>
+      </div>
+      <div>
+        <h4>Gym</h4>
+        <ul>
+          <li><a href="index.html#programs">Programs</a></li>
+          <li><a href="calculator.html">BMR calculator</a></li>
+          <li><a href="index.html#trainers">Coaches</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Membership</h4>
+        <ul>
+          <li><a href="membership.html">Plans &amp; pricing</a></li>
+          <li><a href="membership.html">Cancel anytime</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <ul>
+          <li>412 Foundry Row</li>
+          <li>Open 5am – 11pm daily</li>
+          <li>hello@irondistrict.gym</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Iron District. All rights reserved.</span>
+      <span>Demo site — payment form is a UI preview, no charges are made.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalPlanName">
+    <div id="checkoutView">
+      <div class="modal-head">
+        <div>
+          <div class="modal-plan">Subscribe</div>
+          <h3 id="modalPlanName">Premium Coaching</h3>
+        </div>
+        <button class="modal-close" onclick="closeCheckout()" aria-label="Close">×</button>
+      </div>
+      <div class="price-line" id="modalPriceLine">$79 / month, billed monthly</div>
+
+      <div class="modal-field">
+        <label for="cName">Full name</label>
+        <input type="text" id="cName" placeholder="Jordan Alabi">
+        <div class="err-text" id="err-cName">Enter the name on the card.</div>
+      </div>
+      <div class="modal-field">
+        <label for="cEmail">Email</label>
+        <input type="email" id="cEmail" placeholder="you@email.com">
+        <div class="err-text" id="err-cEmail">Enter a valid email address.</div>
+      </div>
+      <div class="modal-field">
+        <label for="cCard">Card number</label>
+        <input type="text" id="cCard" placeholder="4242 4242 4242 4242" maxlength="19">
+        <div class="err-text" id="err-cCard">Enter a 16-digit card number.</div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label for="cExp">Expiry</label>
+          <input type="text" id="cExp" placeholder="MM/YY" maxlength="5">
+          <div class="err-text" id="err-cExp">Enter a valid MM/YY.</div>
+        </div>
+        <div class="modal-field">
+          <label for="cCvv">CVV</label>
+          <input type="text" id="cCvv" placeholder="123" maxlength="4">
+          <div class="err-text" id="err-cCvv">Enter a 3–4 digit CVV.</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="submitCheckout()" id="payBtn">Confirm and subscribe</button>
+      <p class="modal-note">This is a demo checkout for preview purposes — no real payment is processed. A production build would connect this form to a payment processor (e.g. Stripe) on the backend.</p>
+    </div>
+
+    <div id="processingView" style="display:none;text-align:center;padding:30px 0;">
+      <div class="spinner"></div>
+      <p style="color:var(--chalk-dim);font-size:14px;">Processing your subscription…</p>
+    </div>
+
+    <div id="successView" class="modal-success" style="display:none;">
+      <div class="success-mark">✓</div>
+      <h3>Welcome to Iron District</h3>
+      <p style="color:var(--chalk-dim);font-size:14px;margin-top:8px;">Your <span id="successPlan">Premium Coaching</span> membership is active.</p>
+      <div class="receipt">
+        <div><span>Plan</span><span id="rPlan">Premium Coaching</span></div>
+        <div><span>Billing</span><span id="rBilling">Monthly</span></div>
+        <div><span>Amount</span><span id="rAmount">$79.00</span></div>
+        <div><span>Confirmation #</span><span id="rConf">ID-000000</span></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="closeCheckout()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var billing = 'monthly';
+  document.querySelectorAll('#billingSeg button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#billingSeg button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      billing = btn.dataset.billing;
+      document.querySelectorAll('.plan').forEach(function(p){
+        var num = p.querySelector('.price-num');
+        var per = p.querySelector('.per');
+        if(billing === 'monthly'){
+          num.textContent = p.dataset.monthly;
+          per.textContent = '/ mo';
+        } else {
+          num.textContent = p.dataset.annual;
+          per.textContent = '/ yr';
+        }
+      });
+    });
+  });
+
+  var currentPlan = { name:'', monthly:0, annual:0 };
+
+  function openCheckout(planName){
+    var planEl = document.querySelector('.plan[data-plan="' + planName + '"]');
+    currentPlan.name = planName;
+    currentPlan.monthly = parseInt(planEl.dataset.monthly, 10);
+    currentPlan.annual = parseInt(planEl.dataset.annual, 10);
+
+    document.getElementById('modalPlanName').textContent = planName;
+    updateModalPrice();
+
+    document.getElementById('checkoutView').style.display = 'block';
+    document.getElementById('processingView').style.display = 'none';
+    document.getElementById('successView').style.display = 'none';
+    document.getElementById('modalOverlay').classList.add('open');
+    document.getElementById('cName').focus();
+  }
+
+  function updateModalPrice(){
+    var amount = billing === 'monthly' ? currentPlan.monthly : currentPlan.annual;
+    var cadence = billing === 'monthly' ? 'month, billed monthly' : 'year, billed annually';
+    document.getElementById('modalPriceLine').textContent = '$' + amount + ' / ' + cadence;
+  }
+
+  function closeCheckout(){
+    document.getElementById('modalOverlay').classList.remove('open');
+    ['cName','cEmail','cCard','cExp','cCvv'].forEach(function(id){
+      document.getElementById(id).value = '';
+      document.getElementById('err-' + id).style.display = 'none';
+    });
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e){
+    if(e.target === this) closeCheckout();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && document.getElementById('modalOverlay').classList.contains('open')) closeCheckout();
+  });
+
+  document.getElementById('cCard').addEventListener('input', function(e){
+    var digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+    e.target.value = digits.replace(/(.{4})/g, '$1 ').trim();
+  });
+  document.getElementById('cExp').addEventListener('input', function(e){
+    var digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if(digits.length >= 3){
+      e.target.value = digits.slice(0,2) + '/' + digits.slice(2);
+    } else {
+      e.target.value = digits;
+    }
+  });
+  document.getElementById('cCvv').addEventListener('input', function(e){
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+  });
+
+  function submitCheckout(){
+    var name = document.getElementById('cName').value.trim();
+    var email = document.getElementById('cEmail').value.trim();
+    var card = document.getElementById('cCard').value.replace(/\s/g, '');
+    var exp = document.getElementById('cExp').value.trim();
+    var cvv = document.getElementById('cCvv').value.trim();
+
+    var valid = true;
+    function showErr(id, isBad){
+      document.getElementById('err-' + id).style.display = isBad ? 'block' : 'none';
+      if(isBad) valid = false;
+    }
+
+    showErr('cName', name.length < 2);
+    showErr('cEmail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    showErr('cCard', card.length !== 16);
+    showErr('cExp', !/^\d{2}\/\d{2}$/.test(exp));
+    showErr('cCvv', cvv.length < 3);
+
+    if(!valid) return;
+
+    document.getElementById('checkoutView').style.display = 'none';
+    document.getElementById('processingView').style.display = 'block';
+
+    setTimeout(function(){
+      document.getElementById('processingView').style.display = 'none';
+      document.getElementById('successView').style.display = 'block';
+
+      var amount = billing === 'monthly' ? currentPlan.monthly : currentPlan.annual;
+      document.getElementById('successPlan').textContent = currentPlan.name;
+      document.getElementById('rPlan').textContent = currentPlan.name;
+      document.getElementById('rBilling').textContent = billing === 'monthly' ? 'Monthly' : 'Annual';
+      document.getElementById('rAmount').textContent = '$' + amount + '.00';
+      document.getElementById('rConf').textContent = 'ID-' + Math.floor(100000 + Math.random() * 900000);
+    }, 1400);
+  }
+</script>
+
+</body>
+</html>

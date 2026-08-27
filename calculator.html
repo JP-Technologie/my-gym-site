@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMR Calculator — Iron District</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">ID</span> Iron District</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="calculator.html" class="current">BMR Calculator</a></li>
+      <li><a href="membership.html">Membership</a></li>
+    </ul>
+    <a href="membership.html" class="nav-cta">Join now</a>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="wrap">
+    <div class="eyebrow">BMR calculator</div>
+    <h1>Know your numbers<br>before you train them.</h1>
+    <p>Basal metabolic rate is what your body burns at rest. We use it, plus your activity level, to estimate the calories you need to maintain, cut, or build — the Mifflin-St Jeor equation, same one our coaches use for new-member intake.</p>
+  </div>
+</header>
+
+<section class="calc" id="calculator">
+  <div class="wrap">
+    <div class="calc-grid">
+      <div>
+        <div class="seg" id="unitSeg" style="margin-bottom:20px;max-width:240px;">
+          <button class="active" data-unit="metric">Metric</button>
+          <button data-unit="imperial">Imperial</button>
+        </div>
+
+        <div class="sex-toggle">
+          <button class="active" data-sex="male" id="sexMale">Male</button>
+          <button data-sex="female" id="sexFemale">Female</button>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="age">Age (years)</label>
+            <input type="number" id="age" value="28" min="14" max="90">
+          </div>
+          <div class="field">
+            <label for="activity">Activity level</label>
+            <select id="activity">
+              <option value="1.2">Sedentary — desk job, no training</option>
+              <option value="1.375">Light — trains 1–3x / week</option>
+              <option value="1.55" selected>Moderate — trains 3–5x / week</option>
+              <option value="1.725">Active — trains 6–7x / week</option>
+              <option value="1.9">Very active — physical job + training</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row" id="metricRow">
+          <div class="field">
+            <label for="weightKg">Weight (kg)</label>
+            <input type="number" id="weightKg" value="78" min="30" max="250">
+          </div>
+          <div class="field">
+            <label for="heightCm">Height (cm)</label>
+            <input type="number" id="heightCm" value="178" min="120" max="230">
+          </div>
+        </div>
+
+        <div class="field-row" id="imperialRow" style="display:none;">
+          <div class="field">
+            <label for="weightLb">Weight (lb)</label>
+            <input type="number" id="weightLb" value="172" min="66" max="550">
+          </div>
+          <div class="field">
+            <label for="heightIn">Height (in)</label>
+            <input type="number" id="heightIn" value="70" min="47" max="90">
+          </div>
+        </div>
+
+        <p id="calcError" class="err-text" style="display:none;">Enter valid age, height, and weight to see your numbers.</p>
+
+        <div class="calc-note">
+          <h4>What to do with this</h4>
+          <p>Your Premium and Elite coaches use these numbers as a starting point for nutrition guidance, then adjust them against your actual progress. Floor Access members can use them to self-manage.</p>
+        </div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="gauge-wrap">
+          <svg width="230" height="230" viewBox="0 0 230 230">
+            <circle cx="115" cy="115" r="98" fill="none" stroke="rgba(237,232,220,0.09)" stroke-width="14"/>
+            <circle id="gaugeArc" cx="115" cy="115" r="98" fill="none" stroke="#F2C230" stroke-width="14"
+              stroke-linecap="round" transform="rotate(-90 115 115)"
+              stroke-dasharray="615.75" stroke-dashoffset="615.75"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="val" id="tdeeVal">0</div>
+            <div class="cap">kcal / day · TDEE</div>
+          </div>
+        </div>
+
+        <div class="result-rows">
+          <div class="result-row"><span class="k">BMR (resting burn)</span><span class="v" id="bmrVal">—</span></div>
+          <div class="result-row"><span class="k">TDEE (maintenance)</span><span class="v" id="tdeeVal2">—</span></div>
+          <div class="result-row"><span class="k">Cutting target</span><span class="v" id="cutVal">—</span></div>
+          <div class="result-row"><span class="k">Building target</span><span class="v" id="bulkVal">—</span></div>
+        </div>
+
+        <div class="macro-bars">
+          <span id="proteinBar" style="background:#F2C230;"></span>
+          <span id="carbBar" style="background:#6E6C62;"></span>
+          <span id="fatBar" style="background:#B23A2E;"></span>
+        </div>
+        <div class="macro-legend">
+          <span><i class="dot" style="background:#F2C230;"></i>Protein <span id="proteinG">0g</span></span>
+          <span><i class="dot" style="background:#6E6C62;"></i>Carbs <span id="carbG">0g</span></span>
+          <span><i class="dot" style="background:#B23A2E;"></i>Fat <span id="fatG">0g</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:0 0 96px;">
+  <div class="wrap" style="text-align:center;">
+    <h2 style="font-size:clamp(24px,3vw,32px);">Want a coach adjusting these numbers weekly?</h2>
+    <p style="color:var(--chalk-dim);margin:14px auto 26px;max-width:460px;">Premium and Elite members get nutrition guidance built from these numbers, then tuned against real progress.</p>
+    <a href="membership.html" class="btn btn-primary">See membership plans</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">ID</span> Iron District</div>
+        <p style="color:var(--chalk-dim);font-size:14px;margin-top:16px;line-height:1.6;max-width:260px;">A coached strength gym. Open floor, real programming, no guesswork.</p>
+      </div>
+      <div>
+        <h4>Gym</h4>
+        <ul>
+          <li><a href="index.html#programs">Programs</a></li>
+          <li><a href="calculator.html">BMR calculator</a></li>
+          <li><a href="index.html#trainers">Coaches</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Membership</h4>
+        <ul>
+          <li><a href="membership.html">Plans &amp; pricing</a></li>
+          <li><a href="membership.html">Cancel anytime</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <ul>
+          <li>412 Foundry Row</li>
+          <li>Open 5am – 11pm daily</li>
+          <li>hello@irondistrict.gym</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Iron District. All rights reserved.</span>
+      <span>Demo site — payment form is a UI preview, no charges are made.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  var unit = 'metric';
+  var sex = 'male';
+
+  document.querySelectorAll('#unitSeg button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#unitSeg button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      unit = btn.dataset.unit;
+      if(unit === 'metric'){
+        document.getElementById('metricRow').style.display = 'grid';
+        document.getElementById('imperialRow').style.display = 'none';
+      } else {
+        document.getElementById('metricRow').style.display = 'none';
+        document.getElementById('imperialRow').style.display = 'grid';
+      }
+      calcBMR();
+    });
+  });
+
+  document.getElementById('sexMale').addEventListener('click', function(){ setSex('male'); });
+  document.getElementById('sexFemale').addEventListener('click', function(){ setSex('female'); });
+  function setSex(s){
+    sex = s;
+    document.getElementById('sexMale').classList.toggle('active', s === 'male');
+    document.getElementById('sexFemale').classList.toggle('active', s === 'female');
+    calcBMR();
+  }
+
+  ['age','activity','weightKg','heightCm','weightLb','heightIn'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', calcBMR);
+    document.getElementById(id).addEventListener('change', calcBMR);
+  });
+
+  var ARC_LEN = 615.75;
+
+  function calcBMR(){
+    var age = parseFloat(document.getElementById('age').value);
+    var activity = parseFloat(document.getElementById('activity').value);
+    var weightKg, heightCm;
+
+    if(unit === 'metric'){
+      weightKg = parseFloat(document.getElementById('weightKg').value);
+      heightCm = parseFloat(document.getElementById('heightCm').value);
+    } else {
+      var wLb = parseFloat(document.getElementById('weightLb').value);
+      var hIn = parseFloat(document.getElementById('heightIn').value);
+      weightKg = wLb * 0.453592;
+      heightCm = hIn * 2.54;
+    }
+
+    var errEl = document.getElementById('calcError');
+    var valid = age > 0 && age < 100 && weightKg > 0 && weightKg < 400 && heightCm > 0 && heightCm < 260;
+
+    if(!valid){
+      errEl.style.display = 'block';
+      document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', ARC_LEN);
+      ['bmrVal','tdeeVal','tdeeVal2','cutVal','bulkVal'].forEach(function(id){
+        document.getElementById(id).textContent = '—';
+      });
+      document.getElementById('proteinG').textContent = '0g';
+      document.getElementById('carbG').textContent = '0g';
+      document.getElementById('fatG').textContent = '0g';
+      return;
+    }
+    errEl.style.display = 'none';
+
+    var bmr = sex === 'male'
+      ? (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5
+      : (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161;
+
+    var tdee = bmr * activity;
+    var cut = tdee - 500;
+    var bulk = tdee + 300;
+
+    document.getElementById('bmrVal').textContent = Math.round(bmr).toLocaleString() + ' kcal';
+    document.getElementById('tdeeVal').textContent = Math.round(tdee).toLocaleString();
+    document.getElementById('tdeeVal2').textContent = Math.round(tdee).toLocaleString() + ' kcal';
+    document.getElementById('cutVal').textContent = Math.round(cut).toLocaleString() + ' kcal';
+    document.getElementById('bulkVal').textContent = Math.round(bulk).toLocaleString() + ' kcal';
+
+    var maxScale = 4200;
+    var pct = Math.max(0, Math.min(1, tdee / maxScale));
+    var offset = ARC_LEN - (ARC_LEN * pct);
+    document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', offset);
+
+    var proteinG = Math.round((tdee * 0.30) / 4);
+    var carbG = Math.round((tdee * 0.40) / 4);
+    var fatG = Math.round((tdee * 0.30) / 9);
+    document.getElementById('proteinG').textContent = proteinG + 'g';
+    document.getElementById('carbG').textContent = carbG + 'g';
+    document.getElementById('fatG').textContent = fatG + 'g';
+    document.getElementById('proteinBar').style.width = '30%';
+    document.getElementById('carbBar').style.width = '40%';
+    document.getElementById('fatBar').style.width = '30%';
+  }
+
+  calcBMR();
+</script>
+
+</body>
+</html>
