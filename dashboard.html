@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training dashboard — Iron District</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">ID</span> Iron District</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="current">Dashboard</a></li>
+      <li><a href="membership.html">Membership</a></li>
+      <li><a href="calculator.html">BMR Calculator</a></li>
+    </ul>
+    <button class="nav-cta" id="signoutButton" type="button">Sign out</button>
+  </div>
+</nav>
+
+<main class="dashboard-section">
+  <div class="wrap">
+    <header class="dashboard-top">
+      <div>
+        <div class="eyebrow">Member dashboard</div>
+        <h1>Welcome, <span id="memberName">member</span>.</h1>
+        <p>Your training and gym access at a glance.</p>
+      </div>
+      <div>
+        <div class="eyebrow">Selected plan</div>
+        <div class="plan-chip" id="planName">Membership</div>
+        <p class="dashboard-footnote" id="planBilling"></p>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <section class="dashboard-panel" aria-labelledby="trainingHeading">
+        <div class="eyebrow">Training plan</div>
+        <h2 id="trainingHeading">Your week</h2>
+        <div class="training-list" id="trainingList"></div>
+      </section>
+
+      <section class="dashboard-panel" aria-labelledby="equipmentHeading">
+        <div class="eyebrow">Included with your plan</div>
+        <h2 id="equipmentHeading">Equipment access</h2>
+        <div class="equipment-list" id="equipmentList"></div>
+        <p class="dashboard-footnote" id="coachingAccess"></p>
+        <p class="dashboard-footnote">Training shown here is a starter template for this demo. Follow coach guidance and adjust loads to your experience and ability.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-bottom" style="margin-top:0;">
+    <span>© 2026 Iron District. All rights reserved.</span>
+    <span>Payment status is verified with Stripe. Account profile is stored in this browser.</span>
+  </div>
+</footer>
+
+<script>
+  var member;
+  var subscription;
+  try {
+    member = JSON.parse(localStorage.getItem('ironDistrictMember') || 'null');
+    subscription = JSON.parse(localStorage.getItem('ironDistrictSubscription') || 'null');
+  } catch (error) {
+    member = null;
+    subscription = null;
+  }
+
+  var sessionId = new URLSearchParams(window.location.search).get('session_id') || localStorage.getItem('ironDistrictStripeSession');
+
+  if (!member || localStorage.getItem('ironDistrictSession') !== member.email || !sessionId) {
+    window.location.replace('signup.html');
+  } else {
+    var trainingByPlan = {
+      'Floor Access': [
+        ['DAY 01', 'Squat + bench', 'Back squat 3 × 5 · Bench press 3 × 5 · Cable row 3 × 8'],
+        ['DAY 02', 'Hinge + press', 'Deadlift 3 × 5 · Overhead press 3 × 5 · Dumbbell split squat 3 × 8'],
+        ['DAY 03', 'Full body + conditioning', 'Front squat 3 × 5 · Incline dumbbell press 3 × 8 · Rowing machine 10 min easy']
+      ],
+      'Premium Coaching': [
+        ['DAY 01', 'Lower body strength', 'Squat pattern · Romanian deadlift · Trunk work'],
+        ['DAY 02', 'Upper body strength', 'Bench pattern · Row variation · Shoulder accessories'],
+        ['DAY 03', 'Lower body volume', 'Deadlift pattern · Single-leg work · Mobility'],
+        ['DAY 04', 'Upper body volume', 'Press pattern · Pulldown variation · Arm accessories']
+      ],
+      'Elite 1-on-1': [
+        ['COACH', 'Weekly 1-on-1 session', 'Meet with your coach to review technique, progress, and the next training block.'],
+        ['DAY 01', 'Coach-programmed session', 'Your coach adjusts the main lift and accessory work to your current block.'],
+        ['DAY 02', 'Independent training day', 'Follow the session plan and send your coach any technique questions.'],
+        ['DAY 03', 'Recovery + mobility', 'Use your assigned recovery work between coached training days.']
+      ]
+    };
+
+    var equipmentByPlan = {
+      'Floor Access': [
+        'Barbells and weight plates', 'Squat racks and lifting platforms', 'Flat and incline benches',
+        'Dumbbells', 'Cable station', 'Open workshop floor'
+      ],
+      'Premium Coaching': [
+        'Barbells and weight plates', 'Squat racks and lifting platforms', 'Flat and incline benches',
+        'Dumbbells', 'Cable station', 'Rowing machines', 'Kettlebells', 'Sled lane',
+        'Mobility and recovery space'
+      ],
+      'Elite 1-on-1': [
+        'Barbells and weight plates', 'Squat racks and lifting platforms', 'Flat and incline benches',
+        'Dumbbells', 'Cable station', 'Rowing machines', 'Kettlebells', 'Sled lane',
+        'Mobility and recovery space'
+      ]
+    };
+
+    fetch('/api/verify-checkout-session?session_id=' + encodeURIComponent(sessionId))
+      .then(function(response){
+        return response.json().then(function(data){
+          if (!response.ok || !data.paid) throw new Error(data.error || 'Payment could not be verified.');
+          return data;
+        });
+      })
+      .then(function(data){
+        if (data.email && data.email.toLowerCase() !== member.email) {
+          throw new Error('This payment belongs to a different email address. Sign in with the email used at checkout.');
+        }
+        subscription = data.subscription;
+        localStorage.setItem('ironDistrictStripeSession', sessionId);
+        localStorage.setItem('ironDistrictSubscription', JSON.stringify(subscription));
+        history.replaceState(null, '', 'dashboard.html');
+
+        var training = trainingByPlan[subscription.name];
+        var equipment = equipmentByPlan[subscription.name];
+        if (!training || !equipment) throw new Error('No dashboard is available for this membership plan.');
+        document.getElementById('memberName').textContent = member.name.split(' ')[0];
+        document.getElementById('planName').textContent = subscription.name;
+        document.getElementById('planBilling').textContent = '$' + subscription.amount + ' / ' + (subscription.billing === 'annual' ? 'year' : 'month') + ' · payment verified';
+
+        training.forEach(function(session){
+          var item = document.createElement('article');
+          item.className = 'training-item';
+          var day = document.createElement('div');
+          day.className = 'training-day';
+          day.textContent = session[0];
+          var details = document.createElement('div');
+          var title = document.createElement('h3');
+          title.textContent = session[1];
+          var description = document.createElement('p');
+          description.textContent = session[2];
+          details.append(title, description);
+          item.append(day, details);
+          document.getElementById('trainingList').appendChild(item);
+        });
+
+        equipment.forEach(function(name){
+          var item = document.createElement('div');
+          item.className = 'equipment-item';
+          item.textContent = name;
+          document.getElementById('equipmentList').appendChild(item);
+        });
+
+        var access = subscription.name === 'Floor Access'
+          ? 'Self-guided training and open workshop access are included.'
+          : subscription.name === 'Premium Coaching'
+            ? 'Includes programmed training, monthly coach check-ins, form review, and priority class booking.'
+            : 'Includes weekly one-on-one coaching, custom programming, and direct coach messaging.';
+        document.getElementById('coachingAccess').textContent = access;
+      })
+      .catch(function(error){
+        window.location.replace('signup.html?payment=cancelled');
+      });
+  }
+
+  document.getElementById('signoutButton').addEventListener('click', function(){
+    localStorage.removeItem('ironDistrictSession');
+    window.location.href = 'signup.html';
+  });
+</script>
+</body>
+</html>

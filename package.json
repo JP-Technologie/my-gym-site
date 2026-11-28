@@ -1,0 +1,13 @@
+{
+  "name": "iron-district-memberships",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "stripe": "^18.5.0"
+  }
+}

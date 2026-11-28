@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your account — Iron District</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">ID</span> Iron District</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="membership.html">Membership</a></li>
+    </ul>
+    <a href="membership.html" class="nav-cta">Plans</a>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="wrap">
+    <div class="eyebrow">Member account</div>
+    <h1>One step from<br>your training floor.</h1>
+    <p>Create your account for this membership, or sign in to continue to your dashboard.</p>
+  </div>
+</header>
+
+<main class="account-section">
+  <div class="wrap account-layout">
+    <div class="account-form-wrap">
+      <div class="account-tabs" role="tablist" aria-label="Account options">
+        <button type="button" class="active" id="signupTab" role="tab" aria-selected="true">Sign up</button>
+        <button type="button" id="signinTab" role="tab" aria-selected="false">Sign in</button>
+      </div>
+
+      <form class="account-form" id="signupForm">
+        <div class="field">
+          <label for="memberName">Full name</label>
+          <input id="memberName" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Jordan Alabi">
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@email.com">
+        </div>
+        <div class="account-error" id="signupError" role="alert"></div>
+        <button class="btn btn-primary btn-block" id="checkoutButton" type="submit">Continue to secure payment</button>
+      </form>
+
+      <form class="account-form" id="signinForm" style="display:none;">
+        <div class="field">
+          <label for="signinEmail">Account email</label>
+          <input id="signinEmail" name="email" type="email" autocomplete="email" required placeholder="you@email.com">
+        </div>
+        <div class="account-error" id="signinError" role="alert"></div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in to dashboard</button>
+      </form>
+      <p class="account-note">Card details are entered on Stripe's secure Checkout page and are never stored by this site. This demo account uses email-only sign-in on this browser; production accounts need server-side authentication.</p>
+    </div>
+
+    <aside class="account-summary" aria-live="polite">
+      <div class="eyebrow">Your selection</div>
+      <h2 id="summaryPlan">Choose a membership</h2>
+      <div class="summary-price" id="summaryPrice"></div>
+      <p id="summaryDescription">Your plan and billing cycle will appear here.</p>
+      <a class="btn btn-outline btn-block" href="membership.html" style="margin-top:22px;">Change plan</a>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-bottom" style="margin-top:0;">
+    <span>© 2026 Iron District. All rights reserved.</span>
+    <span>Payments are handled by Stripe Checkout.</span>
+  </div>
+</footer>
+
+<script>
+  var subscription;
+  try {
+    subscription = JSON.parse(localStorage.getItem('ironDistrictSubscription') || 'null');
+  } catch (error) {
+    subscription = null;
+  }
+
+  var planDescriptions = {
+    'Floor Access': 'Open gym access, standard equipment and platforms, and self-guided training.',
+    'Premium Coaching': 'Floor access plus programmed training, monthly coach check-ins, and priority class booking.',
+    'Elite 1-on-1': 'Premium access plus weekly one-on-one coaching and custom programming.'
+  };
+
+  if (subscription && planDescriptions[subscription.name]) {
+    document.getElementById('summaryPlan').textContent = subscription.name;
+    document.getElementById('summaryPrice').textContent = '$' + subscription.amount + ' / ' + (subscription.billing === 'annual' ? 'year' : 'month');
+    document.getElementById('summaryDescription').textContent = planDescriptions[subscription.name];
+  } else {
+    document.getElementById('signupError').textContent = 'Select a membership plan before creating your account.';
+    document.getElementById('signupForm').querySelector('button').disabled = true;
+  }
+
+  if (new URLSearchParams(window.location.search).get('payment') === 'cancelled') {
+    document.getElementById('signupError').textContent = 'Checkout was canceled. Your plan is still selected; you can try again when ready.';
+  }
+
+  function showAccountMode(mode) {
+    var signingUp = mode === 'signup';
+    document.getElementById('signupForm').style.display = signingUp ? 'grid' : 'none';
+    document.getElementById('signinForm').style.display = signingUp ? 'none' : 'grid';
+    document.getElementById('signupTab').classList.toggle('active', signingUp);
+    document.getElementById('signinTab').classList.toggle('active', !signingUp);
+    document.getElementById('signupTab').setAttribute('aria-selected', String(signingUp));
+    document.getElementById('signinTab').setAttribute('aria-selected', String(!signingUp));
+  }
+
+  document.getElementById('signupTab').addEventListener('click', function(){ showAccountMode('signup'); });
+  document.getElementById('signinTab').addEventListener('click', function(){ showAccountMode('signin'); });
+
+  document.getElementById('signupForm').addEventListener('submit', async function(event){
+    event.preventDefault();
+    if (!subscription || !planDescriptions[subscription.name]) return;
+    var member = {
+      name: document.getElementById('memberName').value.trim(),
+      email: document.getElementById('signupEmail').value.trim().toLowerCase()
+    };
+    localStorage.setItem('ironDistrictMember', JSON.stringify(member));
+    localStorage.setItem('ironDistrictSession', member.email);
+    var button = document.getElementById('checkoutButton');
+    var errorMessage = document.getElementById('signupError');
+    button.disabled = true;
+    button.textContent = 'Connecting to secure checkout…';
+    errorMessage.textContent = '';
+    try {
+      var response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: member.name,
+          email: member.email,
+          plan: subscription.name,
+          billing: subscription.billing
+        })
+      });
+      var result = await response.json();
+      if (!response.ok || !result.url) throw new Error(result.error || 'Could not start checkout.');
+      window.location.assign(result.url);
+    } catch (error) {
+      errorMessage.textContent = error.message || 'Could not connect to secure checkout. Start the website server and try again.';
+      button.disabled = false;
+      button.textContent = 'Continue to secure payment';
+    }
+  });
+
+  document.getElementById('signinForm').addEventListener('submit', function(event){
+    event.preventDefault();
+    var email = document.getElementById('signinEmail').value.trim().toLowerCase();
+    var member;
+    try {
+      member = JSON.parse(localStorage.getItem('ironDistrictMember') || 'null');
+    } catch (error) {
+      member = null;
+    }
+    if (!member || member.email !== email) {
+      document.getElementById('signinError').textContent = 'No demo account matches that email in this browser.';
+      return;
+    }
+    if (!localStorage.getItem('ironDistrictStripeSession')) {
+      document.getElementById('signinError').textContent = 'No verified membership payment is saved in this browser. Choose a plan and complete secure checkout first.';
+      return;
+    }
+    localStorage.setItem('ironDistrictSession', member.email);
+    window.location.href = 'dashboard.html';
+  });
+</script>
+</body>
+</html>
