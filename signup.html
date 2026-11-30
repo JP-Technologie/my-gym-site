@@ -80,6 +80,9 @@
 
 <script>
   var subscription;
+  var isLocalPreview = window.location.protocol === 'file:' ||
+    (['localhost', '127.0.0.1'].indexOf(window.location.hostname) !== -1 && window.location.port !== '3000');
+  var apiBaseUrl = isLocalPreview ? 'http://localhost:3000' : '';
   try {
     subscription = JSON.parse(localStorage.getItem('ironDistrictSubscription') || 'null');
   } catch (error) {
@@ -133,7 +136,7 @@
     button.textContent = 'Connecting to secure checkout…';
     errorMessage.textContent = '';
     try {
-      var response = await fetch('/api/create-checkout-session', {
+      var response = await fetch(apiBaseUrl + '/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -143,11 +146,17 @@
           billing: subscription.billing
         })
       });
+      var contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('The membership API was not reached. Start the site with npm start, then open http://localhost:3000/signup.html.');
+      }
       var result = await response.json();
       if (!response.ok || !result.url) throw new Error(result.error || 'Could not start checkout.');
       window.location.assign(result.url);
     } catch (error) {
-      errorMessage.textContent = error.message || 'Could not connect to secure checkout. Start the website server and try again.';
+      errorMessage.textContent = error instanceof TypeError
+        ? 'Cannot reach the membership server. Start it with npm start, then open http://localhost:3000/signup.html.'
+        : error.message || 'Could not connect to secure checkout. Start the website server and try again.';
       button.disabled = false;
       button.textContent = 'Continue to secure payment';
     }

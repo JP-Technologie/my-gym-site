@@ -65,6 +65,9 @@
 <script>
   var member;
   var subscription;
+  var isLocalPreview = window.location.protocol === 'file:' ||
+    (['localhost', '127.0.0.1'].indexOf(window.location.hostname) !== -1 && window.location.port !== '3000');
+  var apiBaseUrl = isLocalPreview ? 'http://localhost:3000' : '';
   try {
     member = JSON.parse(localStorage.getItem('ironDistrictMember') || 'null');
     subscription = JSON.parse(localStorage.getItem('ironDistrictSubscription') || 'null');
@@ -115,7 +118,7 @@
       ]
     };
 
-    fetch('/api/verify-checkout-session?session_id=' + encodeURIComponent(sessionId))
+    fetch(apiBaseUrl + '/api/verify-checkout-session?session_id=' + encodeURIComponent(sessionId))
       .then(function(response){
         return response.json().then(function(data){
           if (!response.ok || !data.paid) throw new Error(data.error || 'Payment could not be verified.');

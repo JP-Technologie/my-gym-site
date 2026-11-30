@@ -14,6 +14,14 @@ const plans = {
   'Elite 1-on-1': { monthly: 19900, annual: 190800 }
 };
 
+app.use('/api', function(req, res, next){
+  res.set('Access-Control-Allow-Origin', '*');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(__dirname));
 
@@ -36,6 +44,7 @@ app.post('/api/create-checkout-session', async function(req, res){
     const metadata = { memberName: name, plan: planName, billing };
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      managed_payments: { enabled: false },
       customer_email: email,
       client_reference_id: email,
       line_items: [{
@@ -55,7 +64,13 @@ app.post('/api/create-checkout-session', async function(req, res){
 
     return res.json({ url: session.url });
   } catch (error) {
-    console.error('Unable to create Stripe Checkout session:', error.message);
+    console.error('Unable to create Stripe Checkout session:', error.type || error.name || 'Stripe error');
+    if (error.type === 'StripeAuthenticationError') {
+      return res.status(503).json({ error: 'Stripe rejected the configured secret key. Check that .env contains a valid sk_test_ key, then restart the server.' });
+    }
+    if (error.type === 'StripeConnectionError') {
+      return res.status(502).json({ error: 'Could not reach Stripe. Check your internet connection and try again.' });
+    }
     return res.status(502).json({ error: 'Could not start secure checkout. Please try again.' });
   }
 });
