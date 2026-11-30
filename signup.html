@@ -80,9 +80,7 @@
 
 <script>
   var subscription;
-  var isLocalPreview = window.location.protocol === 'file:' ||
-    (['localhost', '127.0.0.1'].indexOf(window.location.hostname) !== -1 && window.location.port !== '3000');
-  var apiBaseUrl = isLocalPreview ? 'http://localhost:3000' : '';
+  var apiBaseUrl = window.IRON_DISTRICT_API_URL || 'http://localhost:3000';
   try {
     subscription = JSON.parse(localStorage.getItem('ironDistrictSubscription') || 'null');
   } catch (error) {
